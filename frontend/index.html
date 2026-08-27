@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLAMA — Threat Intelligence Platform</title>
+    <link rel="stylesheet" href="style.css?v=3.5">
+</head>
+<body>
+
+    <!-- LANDING PAGE WITH 3D TUBES -->
+    <div id="landingView" class="view active" onclick="randomizeColors()">
+        <div id="canvasContainer" style="position:absolute; inset:0;">
+            <canvas id="bgCanvas"></canvas>
+        </div>
+        <div class="landing-content">
+            <h1>LLAMA</h1>
+            <p class="landing-tagline">Threat Intelligence Platform</p>
+            <div class="landing-btn-container">
+                <button class="btn-terminal" onclick="enterDashboard(); event.stopPropagation();">Access Terminal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboardView" class="view hidden">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header" onclick="goHome()" style="cursor:pointer;" title="Return to Landing">
+                <h2>LLAMA</h2>
+                <p>Threat Intelligence</p>
+            </div>
+
+            <nav class="nav-list">
+                <div class="nav-section-label">Main</div>
+                <li class="nav-item active" id="nav-overview" onclick="switchPanel('overview')">
+                    <span class="nav-icon">◈</span> Overview
+                </li>
+                <li class="nav-item" id="nav-howitworks" onclick="switchPanel('howitworks')">
+                    <span class="nav-icon">◈</span> How It Works
+                </li>
+
+                <div class="nav-section-label">Detection Modules</div>
+                <li class="nav-item" id="nav-url" onclick="switchPanel('url')">
+                    <span class="nav-icon">⬡</span> URL Phishing
+                </li>
+                <li class="nav-item" id="nav-email" onclick="switchPanel('email')">
+                    <span class="nav-icon">⬡</span> Email Analysis
+                </li>
+                <li class="nav-item" id="nav-sms" onclick="switchPanel('sms')">
+                    <span class="nav-icon">⬡</span> SMS Smishing
+                </li>
+
+                <div class="nav-section-label">System</div>
+                <li class="nav-item" id="nav-history" onclick="switchPanel('history')">
+                    <span class="nav-icon">◉</span> Threat Logs
+                </li>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-dot"></div>
+                All Systems Online
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="topbar">
+                <div id="topbarLabel">◦ LLAMA — <span>Intelligence Overview</span></div>
+                <div class="topbar-right">
+                    <div class="topbar-badge">
+                        <div class="dot"></div>
+                        ML Models Active
+                    </div>
+                    <button class="theme-toggle" onclick="toggleTheme()" id="themeIcon">🌙</button>
+                </div>
+            </header>
+
+            <div class="panel-container">
+                
+                <!-- OVERVIEW PANEL -->
+                <div id="panel-overview" class="panel active">
+                    <div class="card">
+                        <div class="card-title">Platform Overview</div>
+                        <p class="mi-desc">
+                            <strong>LLAMA</strong> is a next-generation threat intelligence platform built to combat digital deception. It leverages state-of-the-art machine learning models to detect phishing URLs, spoofed emails, and SMS smishing attacks with real-time accuracy.
+                        </p>
+                        <div class="ov-grid">
+                            <div class="ov-card" onclick="switchPanel('url')">
+                                <span class="ov-icon">🔗</span>
+                                <div class="ov-title">URL Detection</div>
+                                <div class="ov-body">Structural analysis of URLs using Random Forest models.</div>
+                            </div>
+                            <div class="ov-card" onclick="switchPanel('email')">
+                                <span class="ov-icon">✉️</span>
+                                <div class="ov-title">Email Analysis</div>
+                                <div class="ov-body">TF-IDF vectorisation combined with Logistic Regression.</div>
+                            </div>
+                            <div class="ov-card" onclick="switchPanel('sms')">
+                                <span class="ov-icon">📱</span>
+                                <div class="ov-title">SMS Smishing</div>
+                                <div class="ov-body">Short-text classification using Logistic Regression.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">System Status</div>
+                        <p class="mi-desc">
+                            All detection modules are online. Models are persisted via <strong>joblib</strong> and updated periodically with curated threat datasets.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- HOW IT WORKS PANEL -->
+                <div id="panel-howitworks" class="panel">
+                    <div class="card">
+                        <div class="card-title">How LLAMA Works</div>
+                        <p class="mi-desc">LLAMA follows a structured multi-stage pipeline from user input to threat verdict.</p>
+                        <div class="hiw-step"><div class="hiw-num">01</div><div class="hiw-content"><h4>User Input</h4><p>Submit a URL, email, or SMS.</p></div></div>
+
+                        <div class="hiw-step"><div class="hiw-num">02</div><div class="hiw-content"><h4>Feature Extraction</h4><p>Extract structured features like domain depth and keywords.</p></div></div>
+                        <div class="hiw-step"><div class="hiw-num">03</div><div class="hiw-content"><h4>ML Classification</h4><p>Feed features into pre-trained models (RF/LR).</p></div></div>
+                        <div class="hiw-step"><div class="hiw-num">04</div><div class="hiw-content"><h4>Heuristic Layer</h4><p>Check for known bad patterns and typosquatting.</p></div></div>
+                        <div class="hiw-step"><div class="hiw-num">05</div><div class="hiw-content"><h4>Result & Logging</h4><p>Return verdict and log to Threat Logs.</p></div></div>
+                    </div>
+                </div>
+
+                <!-- URL PANEL -->
+                <div id="panel-url" class="panel">
+                    <div class="card">
+                        <div class="card-title">URL Target Analysis</div>
+                        <div class="input-group">
+                            <input type="text" id="urlInput" placeholder="Enter suspicious URL (e.g., https://secure-login.xyz/verify)">
+                            <button class="btn-secondary" onclick="resetScan('url')">Clear</button>
+                            <button class="btn-primary" id="urlBtn" onclick="runScan('url')">Analyze</button>
+                        </div>
+                        <div class="loading-anim" id="urlAnim">Analyzing URL Structure...</div>
+                    </div>
+
+                    <div id="urlInfoCard" class="module-info-card">
+                        <div class="mi-hero">
+                            <span class="mi-icon">🔗</span>
+                            <div>
+                                <div class="mi-title">URL Phishing Detection</div>
+                                <div class="mi-tagline">Structural Analysis Powered by Random Forest ML</div>
+                            </div>
+                        </div>
+                        <p class="mi-desc">LLAMA's URL module inspects the raw structure of any web address to determine whether it is a genuine site or a phishing attempt.</p>
+                        <div class="mi-feature-grid">
+                            <div class="mi-feature"><span class="mi-feat-icon">🔒</span><div><strong>HTTPS Check</strong><p>Detects missing or spoofed encryption.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🌐</span><div><strong>Domain Depth</strong><p>Flags excessive subdomain nesting.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">✏️</span><div><strong>URL Length</strong><p>Abnormally long URLs are a red flag.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">@</span><div><strong>@ Symbol Hook</strong><p>Tricks browsers into ignoring real domain.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🖥️</span><div><strong>Raw IP Access</strong><p>Legitimate sites use domain names, not IPs.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">⚠️</span><div><strong>Untrusted TLD</strong><p>Suspicious TLDs (.xyz, .tk...).</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🔀</span><div><strong>URL Shorteners</strong><p>Shortened links obscure destinations.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">💬</span><div><strong>Keyword Density</strong><p>Words like 'secure', 'login', 'verify'.</p></div></div>
+                        </div>
+                        <div class="mi-tip">Paste any suspicious URL above and click <strong>Analyze</strong>.</div>
+                    </div>
+
+                    <div id="urlResultCard" class="card result-card">
+                        <div class="verdict-header">
+                            <div id="urlVIcon" class="verdict-icon"></div>
+                            <div>
+                                <div id="urlVName" class="verdict-name"></div>
+                                <div id="urlVDesc" class="verdict-sub">Structural Analysis Result</div>
+                            </div>
+                        </div>
+                        <div class="conf-display">
+                            <div id="urlConfNum" class="conf-pct"></div>
+                            <div class="mi-meta-grid">
+                                <div class="mi-meta-item"><span>Risk Level:</span> <strong id="urlRisk">Low</strong></div>
+                                <div class="mi-meta-item"><span>Latency:</span> <strong id="urlTime">0ms</strong></div>
+                                <div class="mi-meta-item"><span>Model Acc:</span> <strong id="urlAcc">0%</strong></div>
+                            </div>
+                        </div>
+                        
+                        <div class="reason-box">
+                            <div class="reason-label">ANALYSIS REASONING</div>
+                            <p id="urlReasonText"></p>
+                        </div>
+
+                        <div class="feat-tbl"><table id="urlFeatBody"></table></div>
+                    </div>
+                </div>
+
+                <!-- EMAIL PANEL -->
+                <div id="panel-email" class="panel">
+                    <div class="card">
+                        <div class="card-title">Email Content Analysis</div>
+                        <div class="input-group">
+                            <textarea id="emailInput" placeholder="Paste full email body or headers here..." style="min-height:120px;"></textarea>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
+                            <button class="btn-secondary" onclick="resetScan('email')">Clear</button>
+                            <button class="btn-primary" id="emailBtn" onclick="runScan('email')">Analyze</button>
+                        </div>
+                        <div class="loading-anim" id="emailAnim">Processing Email Data...</div>
+                    </div>
+
+                    <div id="emailInfoCard" class="module-info-card">
+                        <div class="mi-hero">
+                            <span class="mi-icon">✉️</span>
+                            <div>
+                                <div class="mi-title">Email Threat Analysis</div>
+                                <div class="mi-tagline">TF-IDF Vectorisation + Logistic Regression</div>
+                            </div>
+                        </div>
+                        <p class="mi-desc">Identifies linguistic patterns associated with phishing and social-engineering attacks.</p>
+                        <div class="mi-feature-grid">
+                            <div class="mi-feature"><span class="mi-feat-icon">🚨</span><div><strong>Urgency Language</strong><p>"Act now", "Account suspended".</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🔑</span><div><strong>Credential Requests</strong><p>Asking for passwords, PINs, card info.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🎭</span><div><strong>Spoofed Sender</strong><p>Domains that mimic trusted brands.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🎁</span><div><strong>Prize Language</strong><p>Lottery wins, free gifts, rewards.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🔗</span><div><strong>Suspicious Links</strong><p>URLs pointing to unknown domains.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🔀</span><div><strong>Reply-To Mismatch</strong><p>Reply address differs from From.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🖇️</span><div><strong>Attachment Bait</strong><p>Urgent mentions of attachments.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🔤</span><div><strong>Excessive Caps</strong><p>ALL-CAPS words used for alarm.</p></div></div>
+                        </div>
+                        <div class="mi-tip">Paste full email text and click <strong>Analyze</strong>.</div>
+                    </div>
+
+                    <div id="emailResultCard" class="card result-card">
+                        <div class="verdict-header">
+                            <div id="emailVIcon" class="verdict-icon"></div>
+                            <div>
+                                <div id="emailVName" class="verdict-name"></div>
+                                <div class="verdict-sub">Linguistic Analysis Result</div>
+                            </div>
+                        </div>
+                        <div class="conf-display">
+                            <div id="emailConfNum" class="conf-pct"></div>
+                            <div class="mi-meta-grid">
+                                <div class="mi-meta-item"><span>Risk Level:</span> <strong id="emailRisk">Low</strong></div>
+                                <div class="mi-meta-item"><span>Latency:</span> <strong id="emailTime">0ms</strong></div>
+                                <div class="mi-meta-item"><span>Model Acc:</span> <strong id="emailAcc">0%</strong></div>
+                            </div>
+                        </div>
+                        <div class="reason-box">
+                            <div class="reason-label">ANALYSIS REASONING</div>
+                            <p id="emailReasonText"></p>
+                        </div>
+                        <div class="feat-tbl"><table id="emailFeatBody"></table></div>
+                    </div>
+                </div>
+
+                <!-- SMS PANEL -->
+                <div id="panel-sms" class="panel">
+                    <div class="card">
+                        <div class="card-title">SMS Smishing Detection</div>
+                        <div class="input-group">
+                            <input type="text" id="smsInput" placeholder="Paste SMS message text here...">
+                            <button class="btn-secondary" onclick="resetScan('sms')">Clear</button>
+                            <button class="btn-primary" id="smsBtn" onclick="runScan('sms')">Analyze</button>
+                        </div>
+                        <div class="loading-anim" id="smsAnim">Scanning SMS Content...</div>
+                    </div>
+
+                    <div id="smsInfoCard" class="module-info-card">
+                        <div class="mi-hero">
+                            <span class="mi-icon">📱</span>
+                            <div>
+                                <div class="mi-title">SMS Smishing Detection</div>
+                                <div class="mi-tagline">Logistic Regression Classifier Optimised for Short-Text</div>
+                            </div>
+                        </div>
+                        <p class="mi-desc">Trained on thousands of messages to identify mobile threats.</p>
+                        <div class="mi-feature-grid">
+                            <div class="mi-feature"><span class="mi-feat-icon">🔀</span><div><strong>Shortened URLs</strong><p>bit.ly, tinyurl and obfuscation.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">📞</span><div><strong>Phone Numbers</strong><p>Suspicious call-back or reply numbers.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">⚡</span><div><strong>Urgency / Threat</strong><p>"Account closed", "Final notice".</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🏆</span><div><strong>Prize / Win</strong><p>Lottery wins and fake reward claims.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🔤</span><div><strong>ALL CAPS</strong><p>Aggressive capitalisation for attention.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">💰</span><div><strong>Currency Mentions</strong><p>Dollar amounts used as bait.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">🏪</span><div><strong>Brand Impersonation</strong><p>Pretending to be banks, Amazon, etc.</p></div></div>
+                            <div class="mi-feature"><span class="mi-feat-icon">📊</span><div><strong>Keyword Count</strong><p>Density of risk-vocabulary.</p></div></div>
+                        </div>
+                        <div class="mi-tip">Paste SMS message and click <strong>Analyze</strong>.</div>
+                    </div>
+
+                    <div id="smsResultCard" class="card result-card">
+                        <div class="verdict-header">
+                            <div id="smsVIcon" class="verdict-icon"></div>
+                            <div>
+                                <div id="smsVName" class="verdict-name"></div>
+                                <div class="verdict-sub">Mobile Threat Analysis Result</div>
+                            </div>
+                        </div>
+                        <div class="conf-display">
+                            <div id="smsConfNum" class="conf-pct"></div>
+                            <div class="mi-meta-grid">
+                                <div class="mi-meta-item"><span>Risk Level:</span> <strong id="smsRisk">Low</strong></div>
+                                <div class="mi-meta-item"><span>Latency:</span> <strong id="smsTime">0ms</strong></div>
+                                <div class="mi-meta-item"><span>Model Acc:</span> <strong id="smsAcc">0%</strong></div>
+                            </div>
+                        </div>
+                        <div class="reason-box">
+                            <div class="reason-label">ANALYSIS REASONING</div>
+                            <p id="smsReasonText"></p>
+                        </div>
+                        <div class="feat-tbl"><table id="smsFeatBody"></table></div>
+                    </div>
+                </div>
+
+
+                <!-- LOGS PANEL -->
+                <div id="panel-history" class="panel">
+                    <div class="card">
+                        <div class="card-title">Recent Threat Interceptions</div>
+                        <div class="feat-tbl">
+                            <table>
+                                <thead><tr><th>Timestamp</th><th>Target</th><th>Result</th><th>Confidence</th><th>Action</th></tr></thead>
+                                <tbody id="logBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="main.js?v=3.5"></script>
+</body>
+</html>
